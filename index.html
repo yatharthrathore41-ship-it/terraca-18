@@ -1404,9 +1404,14 @@
     new ResizeObserver(layoutTowerOverlay).observe(app);
   }
 
-  /* Preload room renders for instant switching */
-  ["kitchen_am.jpg","living_am.jpg","bedroom_am.jpg","bedroom_pm.jpg","bath_am.jpg","slab_pop.png","view3.jpg","view15.jpg"]
-    .forEach((src) => { const i = new Image(); i.src = src; });
+  /* Preload all AM + PM room renders for instant lag-free crossfades */
+  [
+    "kitchen_am.jpg","kitchen_pm.jpg",
+    "living_am.jpg","living_pm.jpg",
+    "bedroom_am.jpg","bedroom_pm.jpg",
+    "bath_am.jpg","bath_pm.jpg",
+    "slab_pop.png","view3.jpg","view15.jpg"
+  ].forEach((src) => { const i = new Image(); i.src = src; });
 
   /* Init */
   updateSliderUI(currentFloor);
