@@ -1,787 +1,1419 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>TERRACA 18 — Interactive Residence Walkthrough</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>TERRACA 18</title>
 <style>
-  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-  :root{
-    --bg:#121110;
-    --panel:#191716;
-    --ink:#f7f4ef;
-    --muted:#aba39a;
-    --pill:rgba(19,17,15,.82);
-    --line:rgba(255,255,255,.14);
-    --accent:#e5a93c;
-    --terra:#c76d4a;
-  }
-  html,body{
-    height:100%;
-    background:var(--bg);
-    color:var(--ink);
-    font-family:"Inter","Segoe UI",system-ui,-apple-system,sans-serif;
-    overflow:hidden;
-  }
-  #app{
-    width:100vw;
-    height:100dvh;
-    display:flex;
-    align-items:center;
-    justify-content:center;
-    gap:clamp(18px,3.2vw,44px);
-    position:relative;
-    background:
-      radial-gradient(900px 600px at 18% 15%, rgba(199,109,74,.14), transparent 62%),
-      radial-gradient(800px 550px at 84% 82%, rgba(229,169,60,.10), transparent 62%),
-      #100f0e;
+  :root {
+    --yellow: #ffd83b;
+    --yellow-glow: rgba(255, 216, 59, 0.52);
+    --yellow-soft: rgba(255, 216, 59, 0.16);
+    --glass-dark: rgba(16, 18, 22, 0.62);
+    --glass-border: rgba(255, 255, 255, 0.22);
+    --ink: #f7f4ee;
+    --ink-muted: rgba(247, 244, 238, 0.72);
+    --bg-outer: #0f1115;
+    --safe-top: env(safe-area-inset-top, 0px);
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
   }
 
-  /* Desktop side presentation panel */
-  #side{
-    width:295px;
-    max-width:30vw;
-    display:none;
-    flex-direction:column;
-    gap:16px;
-    padding:24px;
-    border-radius:20px;
-    background:rgba(25,23,22,.82);
-    border:1px solid var(--line);
-    backdrop-filter:blur(16px);
-    box-shadow:0 24px 60px rgba(0,0,0,.45);
+  *, *::before, *::after {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
   }
-  @media (min-width:860px){
-    #side{display:flex}
-    #app{padding:18px}
-    #stage{
-      height:min(96dvh, 920px) !important;
-      border-radius:28px;
-      box-shadow:0 32px 90px rgba(0,0,0,.7), 0 0 0 1px rgba(255,255,255,.12);
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: var(--bg-outer);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: manipulation;
+  }
+
+  /* Centered phone-first vertical shell on laptop (exact Lakeside setup) */
+  .shell {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background:
+      radial-gradient(circle at 50% 25%, rgba(44, 58, 76, 0.42), transparent 62%),
+      #0c0e12;
+  }
+
+  .app {
+    position: relative;
+    width: 100%;
+    height: 100dvh;
+    max-width: 480px;
+    overflow: hidden;
+    background: #14171c;
+    box-shadow: 0 32px 90px rgba(0, 0, 0, 0.72), 0 0 0 1px rgba(255, 255, 255, 0.08);
+  }
+
+  @media (min-width: 520px) {
+    .app {
+      height: min(100dvh, 920px);
+      max-height: 100dvh;
+      width: min(460px, 100vw);
+      border-radius: 0;
     }
   }
-  .brand-kicker{
-    display:inline-flex;align-items:center;gap:8px;
-    font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;
-    color:var(--accent);
-  }
-  .brand-kicker i{width:7px;height:7px;border-radius:50%;background:var(--accent);display:block}
-  #side h1{font-size:26px;font-weight:800;letter-spacing:-.025em;line-height:1.1}
-  #side p.sub{font-size:13px;line-height:1.5;color:var(--muted)}
-  .side-group{display:flex;flex-direction:column;gap:8px}
-  .side-label{font-size:10.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#8e867d}
-  .side-nav{display:grid;grid-template-columns:1fr 1fr;gap:7px}
-  .side-btn{
-    padding:9px 10px;border-radius:10px;border:1px solid rgba(255,255,255,.1);
-    background:rgba(255,255,255,.04);color:#ebe6de;font-size:12px;font-weight:600;
-    cursor:pointer;text-align:left;transition:all .18s ease;display:flex;align-items:center;gap:7px;
-  }
-  .side-btn:hover{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.22)}
-  .side-btn.active{background:var(--accent);color:#15120e;border-color:var(--accent);font-weight:800}
-  .side-btn .dot{width:6px;height:6px;border-radius:50%;background:var(--terra);flex-shrink:0}
-  .side-btn.active .dot{background:#15120e}
-  .side-meta{
-    border-top:1px solid rgba(255,255,255,.09);padding-top:12px;
-    display:grid;grid-template-columns:1fr 1fr;gap:10px;font-size:11.5px;
-  }
-  .side-meta div b{display:block;color:var(--ink);font-size:13px;margin-bottom:2px}
-  .side-meta div span{color:var(--muted)}
-  .side-keys{font-size:11px;color:#857d74;line-height:1.5}
-  .side-keys kbd{
-    display:inline-block;padding:1px 5px;border-radius:4px;font-family:inherit;font-size:10px;
-    background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);color:#dfd9d0;
+
+  @media (min-width: 520px) and (min-height: 760px) {
+    .app {
+      height: min(94dvh, 900px);
+      border-radius: 26px;
+    }
   }
 
-  /* ==================== PHONE-FIRST 9:16 STAGE ==================== */
-  #stage{
-    position:relative;
-    height:100dvh;
-    aspect-ratio:9/16;
-    max-width:100vw;
-    overflow:hidden;
-    container-type:size;
-    background:#a7c5e2;
-    user-select:none;
-  }
-  #stage > *{position:absolute}
-  .full{inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
-  .layer{opacity:0;transition:opacity .42s ease;pointer-events:none}
-  .layer.on{opacity:1;pointer-events:auto}
-
-  /* Base Tower photo */
-  #tower-img{
-    transition:filter .55s ease, transform .65s ease;
-    transform-origin:50% 58%;
-  }
-  #stage[data-mode="flat"] #tower-img{
-    filter:brightness(.72) saturate(.88) blur(.8px);
-    transform:scale(1.015);
+  /* Shared screen layers */
+  .layer {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    transition: opacity 0.48s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.48s ease;
   }
 
-  /* Tower click target */
-  #tower-hit{
-    left:20.6cqw;width:58.8cqw;top:19.6cqh;height:63.5cqh;cursor:pointer;z-index:4;
+  .layer.is-hidden {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
   }
 
-  /* Active floor marker */
-  #floor-frame{
-    left:20.4cqw;width:59.2cqw;height:3.65cqh;
-    border:.48cqw solid var(--accent);
-    background:rgba(229,169,60,.25);
-    box-shadow:0 0 0 1px rgba(20,16,10,.35), 0 0 20px rgba(229,169,60,.35);
-    border-radius:.8cqw;
-    transition:top .18s cubic-bezier(.2,.8,.2,1), opacity .25s ease;
-    pointer-events:none;z-index:5;
-  }
-  #floor-frame::after{
-    content:"TAP TO OPEN";
-    position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
-    font-size:2.05cqw;font-weight:900;letter-spacing:.1em;color:#fff;
-    background:rgba(19,17,15,.72);padding:.35cqh 1.8cqw;border-radius:99px;white-space:nowrap;
+  /* ---------- TOWER LAYER ---------- */
+  .tower-layer {
+    z-index: 1;
+    background: #8db9ea;
   }
 
-  /* Transparent cutaway slab */
-  #slab{
-    inset:0;width:100%;height:100%;object-fit:cover;opacity:0;
-    transform-origin:50% 58.8%;
-    transform:scale(.54, .16);
-    filter:drop-shadow(0 0 0 rgba(0,0,0,0));
-    transition:transform .74s cubic-bezier(.18,1.24,.34,1), opacity .22s ease, filter .6s ease;
-    pointer-events:none;z-index:8;
-  }
-  #slab.out{
-    opacity:1;transform:none;filter:drop-shadow(0 18px 28px rgba(0,0,0,.52));
-  }
-
-  /* Vertical floor slider */
-  #fl-wrap{
-    right:3.2cqw;top:20cqh;height:50cqh;width:9cqw;
-    display:flex;flex-direction:column;align-items:center;gap:1.5cqh;z-index:20;
-  }
-  #fl-pill{
-    font-size:2.8cqw;font-weight:800;padding:.8cqh 2.1cqw;border-radius:99px;
-    background:var(--pill);border:1px solid var(--line);white-space:nowrap;
-    backdrop-filter:blur(10px);box-shadow:0 6px 18px rgba(0,0,0,.28);
-  }
-  #fl-track{
-    flex:1;display:flex;align-items:center;justify-content:center;padding:1cqh 0;
-    background:rgba(19,17,15,.52);border:1px solid rgba(255,255,255,.16);
-    border-radius:99px;width:7.2cqw;backdrop-filter:blur(10px);
-  }
-  #fl{
-    writing-mode:vertical-lr;direction:rtl;height:100%;width:5cqw;
-    accent-color:var(--accent);cursor:pointer;
-  }
-  .fl-edge{font-size:2.1cqw;font-weight:700;color:rgba(255,255,255,.85);text-shadow:0 1px 4px rgba(0,0,0,.7)}
-
-  /* Four pulsing room hotspot pins */
-  .pin{
-    display:none;align-items:center;gap:1.1cqw;padding:.95cqh 2.2cqw;
-    border:1.5px solid rgba(255,255,255,.86);border-radius:99px;
-    background:rgba(19,17,15,.82);color:#fff;font-size:2.55cqw;font-weight:800;
-    letter-spacing:.02em;cursor:pointer;transform:translate(-50%,-50%);
-    backdrop-filter:blur(8px);box-shadow:0 6px 20px rgba(0,0,0,.42);
-    z-index:16;animation:pulse 2.3s infinite;white-space:nowrap;
-    transition:transform .16s ease, background .16s ease;
-  }
-  .pin:hover{background:var(--accent);color:#14120e;transform:translate(-50%,-50%) scale(1.07)}
-  .pin:hover::before{background:#14120e}
-  .pin::before{content:"";width:1.6cqw;height:1.6cqw;border-radius:50%;background:var(--accent);flex-shrink:0}
-  .pin.bath::before{background:var(--terra)}
-  @keyframes pulse{
-    0%,100%{box-shadow:0 0 0 0 rgba(229,169,60,.55), 0 6px 18px rgba(0,0,0,.38)}
-    50%{box-shadow:0 0 0 8px rgba(229,169,60,0), 0 6px 18px rgba(0,0,0,.38)}
-  }
-  #pin-kitchen{left:22cqw;top:58cqh}
-  #pin-living{left:48cqw;top:59.5cqh}
-  #pin-bed{left:76cqw;top:60.8cqh}
-  #pin-bath{left:71.5cqw;top:53.8cqh;animation-delay:.5s}
-
-  /* Balcony views */
-  #view-wrap{inset:0;z-index:10}
-  #v-low,#v-high{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .48s ease}
-  #v-low.on,#v-high.on{opacity:1}
-  #view-note{
-    left:4.5cqw;bottom:14.2cqh;font-size:2.15cqw;font-weight:600;color:rgba(255,255,255,.92);
-    background:rgba(19,17,15,.65);padding:.55cqh 2cqw;border-radius:99px;
-    border:1px solid rgba(255,255,255,.16);backdrop-filter:blur(6px);display:none;z-index:20;
+  .tower-img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 50%;
+    display: block;
+    pointer-events: none;
+    will-change: transform;
   }
 
-  /* Pure photography room stage — ZERO fake glow blobs or colored fog overlays */
-  #room-view{inset:0;background:#141210;z-index:12;overflow:hidden}
-  #room-am,#room-pm,#room-vid{
-    position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
-  }
-  #room-pm{opacity:0;transition:opacity .12s linear}
-  #room-vid{opacity:0}
-
-  /* Shared HUD pills */
-  .pill{
-    padding:1.05cqh 2.9cqw;border-radius:99px;background:var(--pill);color:#fff;
-    font-weight:700;font-size:3.1cqw;border:1px solid var(--line);
-    backdrop-filter:blur(10px);box-shadow:0 6px 20px rgba(0,0,0,.3);z-index:24;
-  }
-  button.pill{cursor:pointer;transition:transform .14s ease}
-  button.pill:active{transform:scale(.96)}
-
-  #brand-pill{
-    left:4cqw;top:3.2cqh;display:flex;align-items:center;gap:1.5cqw;
-    font-size:2.7cqw;letter-spacing:.08em;text-transform:uppercase;font-weight:800;
-  }
-  #brand-pill i{width:1.8cqw;height:1.8cqw;border-radius:50%;background:var(--accent);display:block}
-  #back{left:4cqw;top:3.2cqh;display:none}
-  #top-right-group{right:4cqw;top:3.2cqh;display:flex;gap:1.6cqw;align-items:center;z-index:24}
-  .icon-pill{
-    padding:1.05cqh 2.5cqw;border-radius:99px;background:var(--pill);color:#fff;
-    border:1px solid var(--line);font-size:2.65cqw;font-weight:800;cursor:pointer;
-    backdrop-filter:blur(10px);display:none;
-  }
-  #room-tag{display:none;font-size:2.8cqw}
-
-  /* Bottom action bar */
-  #action-bar{
-    left:50%;bottom:5.8cqh;transform:translateX(-50%);
-    display:flex;gap:2cqw;align-items:center;z-index:24;white-space:nowrap;
-  }
-  .cta-pill{
-    padding:1.15cqh 3.4cqw;border-radius:99px;border:0;font-size:2.95cqw;font-weight:800;
-    cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.38);transition:transform .15s ease;
-  }
-  .cta-pill:active{transform:scale(.96)}
-  .cta-primary{background:var(--accent);color:#14120e}
-  .cta-ghost{background:var(--pill);color:#fff;border:1px solid var(--line);backdrop-filter:blur(10px)}
-
-  /* Clean Minimal Room Control Dock */
-  #controls{
-    left:4.2cqw;right:4.2cqw;bottom:5.0cqh;
-    display:none;flex-direction:column;gap:1.15cqh;
-    padding:1.6cqh 3cqw;border-radius:4.5cqw;
-    background:rgba(19,17,15,.85);border:1px solid var(--line);
-    backdrop-filter:blur(14px);box-shadow:0 14px 36px rgba(0,0,0,.5);z-index:26;
-  }
-  #time-row{display:flex;justify-content:space-between;align-items:center;gap:2cqw}
-  #time-left{display:flex;align-items:baseline;gap:1.6cqw}
-  #time-label{font-size:3.5cqw;font-weight:800;letter-spacing:-.01em}
-  #light-mode{font-size:2.35cqw;color:var(--accent);font-weight:600}
-  #play-btn{
-    padding:.6cqh 2.2cqw;border-radius:99px;border:1px solid rgba(255,255,255,.22);
-    background:rgba(255,255,255,.1);color:#fff;font-size:2.3cqw;font-weight:700;cursor:pointer;
-  }
-  #play-btn.playing{background:var(--accent);color:#14120e;border-color:var(--accent)}
-  #sun-arc-wrap{height:3.9cqh;width:100%;display:block}
-  #tm{width:100%;accent-color:var(--accent);cursor:pointer;height:2.1cqh}
-  #room-status{
-    text-align:center;font-size:2.05cqw;color:#bdb5ab;line-height:1.2;
-  }
-  #tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:1.1cqw}
-  .tab{
-    padding:1cqh 0;border:0;border-radius:99px;background:rgba(255,255,255,.11);
-    color:#eeeae3;font-size:2.55cqw;font-weight:700;cursor:pointer;transition:all .16s ease;
-  }
-  .tab.active{background:var(--accent);color:#15120e;font-weight:800}
-
-  /* Info / Floor-plan overlay sheet */
-  #sheet{
-    left:4.2cqw;right:4.2cqw;top:10.5cqh;background:rgba(19,17,15,.92);
-    border:1px solid var(--line);border-radius:4cqw;padding:2.6cqh 3.4cqw;
-    backdrop-filter:blur(16px);box-shadow:0 20px 50px rgba(0,0,0,.6);
-    display:none;z-index:30;color:#f5f2ec;
-  }
-  #sheet.open{display:block;animation:popIn .2s ease}
-  @keyframes popIn{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
-  #sheet h3{font-size:3.4cqw;font-weight:800;margin-bottom:1cqh;display:flex;justify-content:space-between;align-items:center}
-  #sheet p{font-size:2.45cqw;line-height:1.45;color:#d6cfc6;margin-bottom:1.1cqh}
-  #sheet .spec-grid{display:grid;grid-template-columns:1fr 1fr;gap:1.1cqw;margin-top:1cqh}
-  #sheet .spec{background:rgba(255,255,255,.06);border-radius:2cqw;padding:1cqh 1.8cqw;font-size:2.25cqw}
-  #sheet .spec b{display:block;color:var(--accent);font-size:2.45cqw;margin-bottom:.25cqh}
-  #sheet-close{
-    background:rgba(255,255,255,.14);border:0;color:#fff;border-radius:99px;
-    width:5.4cqw;height:5.4cqw;font-size:3cqw;cursor:pointer;line-height:1;
+  .tower-scrim-top {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 120px;
+    background: linear-gradient(to bottom, rgba(10, 14, 22, 0.56), rgba(10, 14, 22, 0));
+    pointer-events: none;
+    z-index: 3;
   }
 
-  #disc{
-    left:50%;bottom:1.7cqh;transform:translateX(-50%);
-    font-size:2.1cqw;color:rgba(255,255,255,.82);
-    text-shadow:0 1px 6px rgba(0,0,0,.85);
-    white-space:nowrap;pointer-events:none;z-index:26;
+  .tower-scrim-bottom {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 150px;
+    background: linear-gradient(to top, rgba(10, 14, 22, 0.72), rgba(10, 14, 22, 0));
+    pointer-events: none;
+    z-index: 3;
+  }
+
+  .tower-hit-area {
+    position: absolute;
+    z-index: 4;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+
+  /* Yellow highlight frame marking the chosen floor */
+  .floor-frame {
+    position: absolute;
+    z-index: 5;
+    border: 3px solid var(--yellow);
+    border-radius: 5px;
+    background: var(--yellow-soft);
+    box-shadow:
+      0 0 0 1px rgba(0, 0, 0, 0.32),
+      0 0 22px var(--yellow-glow),
+      inset 0 0 12px rgba(255, 216, 59, 0.25);
+    cursor: pointer;
+    pointer-events: auto;
+    will-change: top, height, left, width, opacity;
+    transition:
+      top 0.14s cubic-bezier(0.22, 1, 0.36, 1),
+      height 0.14s cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 0.25s ease,
+      transform 0.18s ease;
+  }
+
+  .floor-frame::after {
+    content: "";
+    position: absolute;
+    inset: -5px;
+    border-radius: 8px;
+    border: 2px solid rgba(255, 216, 59, 0.55);
+    opacity: 0;
+    animation: framePulse 2.1s ease-in-out infinite;
+    pointer-events: none;
+  }
+
+  @keyframes framePulse {
+    0%, 100% { opacity: 0.15; transform: scale(1); }
+    50% { opacity: 0.75; transform: scale(1.02, 1.12); }
+  }
+
+  .floor-frame:active { transform: scale(0.985); }
+  .floor-frame.is-dragging { transition: none; }
+  .floor-frame.is-dragging::after { animation: none; opacity: 0; }
+
+  .slab-backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgba(10, 14, 20, 0.42);
+    opacity: 0;
+    pointer-events: none;
+    z-index: 6;
+    transition: opacity 0.4s ease;
+  }
+
+  .app[data-screen="slab"] .slab-backdrop {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  /* ---------- VERTICAL FLOOR SLIDER (RIGHT EDGE) ---------- */
+  .floor-control {
+    position: absolute;
+    right: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 10;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 6px;
+    border-radius: 999px;
+    background: rgba(15, 19, 27, 0.62);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.32);
+    transition: opacity 0.35s ease, transform 0.35s ease;
+  }
+
+  .app:not([data-screen="tower"]) .floor-control {
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(-50%) translateX(20px);
+  }
+
+  .floor-label-badge {
+    position: absolute;
+    right: calc(100% + 12px);
+    bottom: 62%;
+    transform: translateY(50%);
+    white-space: nowrap;
+    padding: 5px 11px;
+    border-radius: 999px;
+    background: rgba(15, 19, 27, 0.84);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 216, 59, 0.62);
+    color: #fff;
+    font-size: 12.5px;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    font-variant-numeric: tabular-nums;
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.36);
+    pointer-events: none;
+    will-change: bottom;
+  }
+
+  .floor-label-badge .dot {
+    display: inline-block;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--yellow);
+    margin-right: 6px;
+    vertical-align: middle;
+    transform: translateY(-1px);
+  }
+
+  .floor-bound {
+    font-size: 11px;
+    font-weight: 700;
+    color: rgba(255, 255, 255, 0.82);
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .vslider-track {
+    position: relative;
+    width: 48px;
+    height: min(300px, 44dvh);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    touch-action: none;
+    cursor: pointer;
+  }
+
+  .vslider-rail {
+    position: relative;
+    width: 6px;
+    height: 100%;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.28);
+    overflow: hidden;
+  }
+
+  .vslider-fill {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: linear-gradient(to top, #f0b90b, var(--yellow));
+    border-radius: 999px;
+  }
+
+  .vslider-thumb {
+    position: absolute;
+    left: 50%;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: var(--yellow);
+    border: 3px solid #16181d;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.48), 0 0 0 4px rgba(255, 216, 59, 0.26);
+    transform: translate(-50%, 50%);
+    pointer-events: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #16181d;
+    font-size: 12px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    will-change: bottom;
+  }
+
+  .vslider-input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  /* ---------- VIEW LAYER (view3.jpg / view15.jpg) ---------- */
+  .view-layer {
+    z-index: 12;
+    background: #14171c;
+    cursor: pointer;
+  }
+
+  .view-img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 50%;
+    display: block;
+    transition: opacity 0.45s ease;
+  }
+
+  .view-img.is-off { opacity: 0; }
+
+  .view-scrim-top {
+    position: absolute;
+    top: 0; left: 0; right: 0; height: 120px;
+    background: linear-gradient(to bottom, rgba(10, 14, 22, 0.56), transparent);
+    pointer-events: none;
+  }
+
+  .view-scrim-bottom {
+    position: absolute;
+    left: 0; right: 0; bottom: 0; height: 150px;
+    background: linear-gradient(to top, rgba(10, 14, 22, 0.72), transparent);
+    pointer-events: none;
+  }
+
+  /* ---------- SLAB POP-OUT LAYER (exact 0.7s overshoot pop-out) ---------- */
+  .slab-layer {
+    position: absolute;
+    inset: 0;
+    z-index: 8;
+    pointer-events: none;
+    overflow: hidden;
+  }
+
+  .slab-actor {
+    position: absolute;
+    transform-origin: 50% 50%;
+    will-change: transform, opacity;
+    opacity: 0;
+    pointer-events: none;
+    filter: drop-shadow(0 26px 38px rgba(0, 0, 0, 0.55));
+  }
+
+  .slab-actor.is-visible {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .slab-img {
+    width: 100%;
+    height: 100%;
+    display: block;
+    pointer-events: none;
+  }
+
+  /* Four yellow-ringed pulsing hotspot chips matching The Lakeside style */
+  .room-hotspot {
+    position: absolute;
+    border: 0;
+    background: transparent;
+    padding: 0;
+    margin: 0;
+    cursor: pointer;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.28s ease;
+    transform: translateX(-50%);
+  }
+
+  .app[data-screen="slab"] .slab-actor.is-settled .room-hotspot {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .room-chip {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    min-height: 34px;
+    border-radius: 999px;
+    background: rgba(15, 19, 27, 0.88);
+    border: 2px solid var(--yellow);
+    color: #fff;
+    font-size: 11.5px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5), 0 0 0 0 rgba(255, 216, 59, 0.55);
+    animation: chipPulse 2s ease-out infinite;
+  }
+
+  .room-chip::before {
+    content: "";
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--yellow);
+    flex-shrink: 0;
+  }
+
+  /* Connector stems pointing into each room */
+  .room-hotspot.stem-down .room-chip::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 100%;
+    width: 2px;
+    height: 18px;
+    transform: translateX(-50%);
+    background: linear-gradient(to bottom, var(--yellow), rgba(255, 216, 59, 0.15));
+    pointer-events: none;
+  }
+
+  .room-hotspot.stem-up .room-chip::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    bottom: 100%;
+    width: 2px;
+    height: 18px;
+    transform: translateX(-50%);
+    background: linear-gradient(to top, var(--yellow), rgba(255, 216, 59, 0.15));
+    pointer-events: none;
+  }
+
+  @keyframes chipPulse {
+    0% { box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5), 0 0 0 0 rgba(255, 216, 59, 0.65); }
+    70% { box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5), 0 0 0 13px rgba(255, 216, 59, 0); }
+    100% { box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5), 0 0 0 0 rgba(255, 216, 59, 0); }
+  }
+
+  .room-hotspot:active .room-chip { transform: scale(0.94); }
+
+  /* Staggered above/below slab_pop.png so zero chips overlap */
+  #hs-kitchen { left: 20%; top: -50px; }
+  #hs-living  { left: 48%; bottom: -50px; }
+  #hs-living .room-chip { animation-delay: 0.35s; }
+  #hs-bath    { left: 73%; top: -50px; }
+  #hs-bath .room-chip { animation-delay: 0.65s; }
+  #hs-bedroom { left: 82%; bottom: -50px; }
+  #hs-bedroom .room-chip { animation-delay: 0.95s; }
+
+  /* ---------- ROOM SUNLIGHT LAYER (exact Lakeside lighting & control setup) ---------- */
+  .room-layer {
+    z-index: 15;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    background: #141210;
+    padding: calc(68px + var(--safe-top)) 0 calc(86px + var(--safe-bottom));
+  }
+
+  .room-ambient {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    transition: background 0.25s linear;
+    background: radial-gradient(circle at 50% 42%, rgba(165, 205, 245, 0.2), transparent 68%);
+  }
+
+  /* Crisp shadow-elevated photo/video stage */
+  .sun-stage {
+    position: relative;
+    width: calc(100% - 28px);
+    max-width: 390px;
+    flex: 1 1 auto;
+    min-height: 220px;
+    max-height: 52dvh;
+    border-radius: 18px;
+    background: #0c0b0a;
+    overflow: hidden;
+    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.62), 0 0 0 1px rgba(255, 255, 255, 0.08);
+    z-index: 2;
+  }
+
+  .sun-img, .sun-video {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    background: transparent;
+  }
+
+  .sun-img-pm {
+    opacity: 0;
+    transition: opacity 0.1s linear;
+  }
+
+  .sun-video {
+    opacity: 0;
+    z-index: 3;
+    transition: opacity 0.25s ease;
+  }
+
+  .sun-panel {
+    position: relative;
+    z-index: 2;
+    width: calc(100% - 28px);
+    max-width: 390px;
+    margin-top: 16px;
+    padding: 16px 20px 14px;
+    border-radius: 22px;
+    background: rgba(255, 255, 255, 0.07);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    text-align: center;
+    flex-shrink: 0;
+  }
+
+  .sun-time {
+    font-size: 31px;
+    font-weight: 650;
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
+    color: #fffaf0;
+    line-height: 1.08;
+  }
+
+  .sun-phase {
+    margin-top: 4px;
+    font-size: 11.5px;
+    font-weight: 600;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--yellow);
+    opacity: 0.94;
+  }
+
+  .sun-range-wrap {
+    margin-top: 12px;
+    padding: 4px 0;
+  }
+
+  .sun-range {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 40px;
+    background: transparent;
+    cursor: pointer;
+    margin: 0;
+    touch-action: pan-x;
+  }
+
+  .sun-range:focus { outline: none; }
+
+  .sun-range::-webkit-slider-runnable-track {
+    width: 100%;
+    height: 8px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #6ba4d9 0%, #f3d27d 45%, #f5a642 78%, #d96b27 100%);
+    box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.45);
+  }
+
+  .sun-range::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    height: 30px;
+    width: 30px;
+    border-radius: 50%;
+    background: #fff8df;
+    border: 3px solid var(--yellow);
+    margin-top: -11px;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.52), 0 0 0 5px rgba(255, 216, 59, 0.22);
+    transition: transform 0.12s ease;
+  }
+
+  .sun-range:active::-webkit-slider-thumb { transform: scale(1.1); }
+
+  .sun-range::-moz-range-track {
+    width: 100%;
+    height: 8px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #6ba4d9 0%, #f3d27d 45%, #f5a642 78%, #d96b27 100%);
+  }
+
+  .sun-range::-moz-range-thumb {
+    height: 26px;
+    width: 26px;
+    border-radius: 50%;
+    background: #fff8df;
+    border: 3px solid var(--yellow);
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.52);
+  }
+
+  .sun-ticks {
+    position: relative;
+    height: 15px;
+    margin-top: 2px;
+    font-size: 11px;
+    font-weight: 500;
+    color: rgba(247, 244, 238, 0.64);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .sun-ticks span {
+    position: absolute;
+    top: 0;
+    white-space: nowrap;
+  }
+  .sun-ticks span:nth-child(1) { left: 0; }
+  .sun-ticks span:nth-child(2) { left: 27.27%; transform: translateX(-50%); }
+  .sun-ticks span:nth-child(3) { left: 54.55%; transform: translateX(-50%); }
+  .sun-ticks span:nth-child(4) { left: 81.82%; transform: translateX(-50%); }
+  .sun-ticks span:nth-child(5) { right: 0; }
+
+  /* Clean 4-room pill switcher right inside the sun panel */
+  .room-tabs {
+    margin-top: 13px;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+  }
+
+  .room-tab {
+    padding: 8px 4px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: rgba(255, 255, 255, 0.06);
+    color: rgba(247, 244, 238, 0.85);
+    font-size: 11.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.16s ease;
+  }
+
+  .room-tab.active {
+    background: var(--yellow);
+    color: #16181d;
+    border-color: var(--yellow);
+    font-weight: 800;
+  }
+
+  /* ---------- GLOBAL TOP BAR ---------- */
+  .topbar {
+    position: absolute;
+    top: calc(10px + var(--safe-top));
+    left: 12px;
+    right: 12px;
+    z-index: 30;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    pointer-events: none;
+  }
+
+  .back-btn {
+    width: 48px;
+    height: 48px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    border: 1px solid var(--glass-border);
+    background: var(--glass-dark);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    color: #fff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    pointer-events: auto;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.32);
+    transition: transform 0.14s ease, opacity 0.25s ease, background 0.2s ease;
+    padding: 0;
+  }
+
+  .back-btn svg {
+    width: 22px;
+    height: 22px;
+    stroke: currentColor;
+    stroke-width: 2.3;
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .back-btn:active {
+    transform: scale(0.92);
+    background: rgba(16, 18, 22, 0.85);
+  }
+
+  .brand {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: rgba(16, 18, 22, 0.48);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    font-size: 11.5px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #fff;
+    white-space: nowrap;
+  }
+
+  .top-pill {
+    min-width: 48px;
+    height: 36px;
+    padding: 0 12px;
+    border-radius: 999px;
+    background: rgba(16, 18, 22, 0.62);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    white-space: nowrap;
+    transition: opacity 0.25s ease;
+  }
+
+  .top-pill.is-empty { opacity: 0; }
+
+  /* ---------- GLOBAL BOTTOM BAR ---------- */
+  .bottombar {
+    position: absolute;
+    left: 16px;
+    right: 16px;
+    bottom: calc(10px + var(--safe-bottom));
+    z-index: 30;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    pointer-events: none;
+  }
+
+  .hint-pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 8px 15px;
+    border-radius: 999px;
+    background: rgba(16, 18, 22, 0.72);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    color: #fff;
+    font-size: 12.5px;
+    font-weight: 550;
+    letter-spacing: 0.01em;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    text-align: center;
+  }
+
+  .disclaimer {
+    font-size: 10.5px;
+    letter-spacing: 0.04em;
+    color: rgba(255, 255, 255, 0.68);
+    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.7);
+    margin: 0;
   }
 </style>
 </head>
 <body>
-<div id="app">
-  <!-- Desktop architectural side panel -->
-  <aside id="side">
-    <div>
-      <div class="brand-kicker"><i></i>Interactive Architecture Demo</div>
-      <h1>TERRACA 18</h1>
-      <p class="sub">18-level riverfront residence (Ground Lobby + 17 residential floors). Pick a floor, inspect the balcony view, slide the flat open, and step inside every room.</p>
-    </div>
+<div class="shell">
+  <main class="app" id="app" data-screen="tower">
 
-    <div class="side-group">
-      <div class="side-label">Jump To Screen</div>
-      <div class="side-nav">
-        <button class="side-btn active" data-go="tower"><span class="dot"></span>Tower</button>
-        <button class="side-btn" data-go="view"><span class="dot"></span>Balcony View</button>
-        <button class="side-btn" data-go="flat" style="grid-column:span 2"><span class="dot"></span>Slide-Out 4-Room Cutaway</button>
-      </div>
-    </div>
+    <!-- SCREEN 1: Tower -->
+    <section class="layer tower-layer" id="towerLayer" aria-label="Building elevation">
+      <img src="tower.jpg" alt="TERRACA 18 tower exterior" class="tower-img" id="towerImg" draggable="false">
+      <div class="tower-scrim-top"></div>
+      <div class="tower-scrim-bottom"></div>
 
-    <div class="side-group">
-      <div class="side-label">Step Inside Any Room</div>
-      <div class="side-nav">
-        <button class="side-btn" data-room="kitchen"><span class="dot"></span>Kitchen</button>
-        <button class="side-btn" data-room="living"><span class="dot"></span>Living Room</button>
-        <button class="side-btn" data-room="bedroom"><span class="dot"></span>Bedroom</button>
-        <button class="side-btn" data-room="bath"><span class="dot"></span>Bath / WC</button>
-      </div>
-    </div>
+      <div class="tower-hit-area" id="towerHitArea" aria-hidden="true"></div>
+      <div class="floor-frame" id="floorFrame" role="button" tabindex="0" aria-label="Open selected floor"></div>
+      <div class="slab-backdrop" id="slabBackdrop"></div>
 
-    <div class="side-meta">
-      <div><b>1,240 sq.ft</b><span>Concept Carpet</span></div>
-      <div><b>G + 17</b><span>18 Total Levels</span></div>
-      <div><b id="side-floor">Floor 8</b><span>Selected Level</span></div>
-      <div><b id="side-time">7:00 AM</b><span>Daylight</span></div>
-    </div>
-
-    <div class="side-keys">
-      Shortcuts: <kbd>&uarr;</kbd>/<kbd>&darr;</kbd> floors &bull; <kbd>&larr;</kbd>/<kbd>&rarr;</kbd> rooms &bull; <kbd>Space</kbd> play day &bull; <kbd>Esc</kbd> back
-    </div>
-  </aside>
-
-  <!-- Centered 9:16 Interactive Stage -->
-  <main id="stage" data-mode="tower">
-    <!-- 1. Tower & Click Area -->
-    <img class="full" id="tower-img" src="tower.jpg" alt="TERRACA 18 18-level tower elevation">
-    <div id="tower-hit" aria-label="Select a floor on the tower"></div>
-    <div id="floor-frame"></div>
-
-    <!-- 2. Cutaway Slab Overlay -->
-    <img id="slab" src="slab.png" alt="Slid-out apartment cutaway showing Kitchen, Living, Bedroom and Bath">
-
-    <!-- Four room pins -->
-    <button class="pin" id="pin-kitchen" data-room="kitchen">Kitchen</button>
-    <button class="pin" id="pin-living"  data-room="living">Living</button>
-    <button class="pin" id="pin-bed"     data-room="bedroom">Bedroom</button>
-    <button class="pin bath" id="pin-bath" data-room="bath">Bath / WC</button>
-
-    <!-- 3. Balcony Views -->
-    <div class="layer" id="view-wrap">
-      <img id="v-low"  src="view3.jpg"  alt="3rd-floor balcony view overlooking trees and street">
-      <img id="v-high" src="view15.jpg" alt="15th-floor illustrative balcony view overlooking riverfront">
-    </div>
-    <div id="view-note">Illustrative riverfront view &bull; replace with real drone photo</div>
-
-    <!-- 4. Pure Photography Room Stage -->
-    <div class="layer" id="room-view">
-      <img id="room-am" alt="Morning room render">
-      <img id="room-pm" alt="Evening room render">
-      <video id="room-vid" muted playsinline webkit-playsinline preload="auto"></video>
-    </div>
-
-    <!-- Top HUD -->
-    <div class="pill" id="brand-pill"><i></i>TERRACA 18</div>
-    <button class="pill" id="back" aria-label="Back">&larr; Back</button>
-    <div id="top-right-group">
-      <div class="pill" id="room-tag">Living Room</div>
-      <button class="icon-pill" id="info-btn" aria-label="Room details">i Info</button>
-      <button class="icon-pill" id="plan-btn" aria-label="Floor plan">Plan</button>
-    </div>
-
-    <!-- Right-side Vertical Floor Slider -->
-    <div id="fl-wrap">
-      <div id="fl-pill">Floor 8</div>
-      <div id="fl-track">
-        <input id="fl" type="range" min="1" max="17" value="8" aria-label="Choose floor 1 to 17">
-      </div>
-      <div class="fl-edge">G</div>
-    </div>
-
-    <!-- Info / Floor-plan overlay sheet -->
-    <div id="sheet">
-      <h3><span id="sheet-title">Typical Floor Plan</span><button id="sheet-close" aria-label="Close">&times;</button></h3>
-      <p id="sheet-desc"></p>
-      <div class="spec-grid" id="sheet-specs"></div>
-    </div>
-
-    <!-- Bottom action bar -->
-    <div id="action-bar">
-      <button class="cta-pill cta-ghost" id="btn-view">Balcony View</button>
-      <button class="cta-pill cta-primary" id="btn-open">Open Flat &rarr;</button>
-    </div>
-
-    <!-- Clean Minimal Room Control Dock -->
-    <div id="controls">
-      <div id="time-row">
-        <div id="time-left">
-          <span id="time-label">7:00 AM</span>
-          <span id="light-mode">Morning Sunlight</span>
+      <!-- Right-side vertical floor slider (1 to 17 residential balcony floors) -->
+      <div class="floor-control" id="floorControl" aria-label="Floor selector">
+        <span class="floor-bound" aria-hidden="true">17</span>
+        <div class="vslider-track" id="vsliderTrack">
+          <span class="floor-label-badge" id="floorLabel"><span class="dot"></span>Floor 12</span>
+          <div class="vslider-rail">
+            <div class="vslider-fill" id="vsliderFill"></div>
+          </div>
+          <div class="vslider-thumb" id="vsliderThumb">12</div>
+          <input type="range" id="floorInput" class="vslider-input" min="1" max="17" step="1" value="12" aria-label="Select floor from 1 to 17">
         </div>
-        <button id="play-btn" aria-label="Auto-play daylight">&#9654; Play Day</button>
+        <span class="floor-bound" aria-hidden="true">1</span>
       </div>
-      <svg id="sun-arc-wrap" viewBox="0 0 320 34" preserveAspectRatio="xMidYMid meet">
-        <path d="M 18 28 Q 160 -12 302 28" fill="none" stroke="rgba(255,255,255,0.2)" stroke-width="1.6" stroke-dasharray="3,3"/>
-        <path id="sun-trail" d="M 18 28 Q 160 -12 302 28" fill="none" stroke="#e5a93c" stroke-width="2" stroke-linecap="round"/>
-        <line x1="12" y1="28" x2="308" y2="28" stroke="rgba(255,255,255,0.14)" stroke-width="1"/>
-        <text x="18" y="33" text-anchor="middle" fill="#b4aca2" font-size="6.5" font-weight="700">E</text>
-        <text x="160" y="33" text-anchor="middle" fill="#b4aca2" font-size="6.5" font-weight="700">NOON</text>
-        <text x="302" y="33" text-anchor="middle" fill="#b4aca2" font-size="6.5" font-weight="700">W</text>
-        <circle id="sun-halo" cx="18" cy="28" r="7.5" fill="rgba(229,169,60,0.28)"/>
-        <circle id="sun-dot" cx="18" cy="28" r="4" fill="#ffd978" stroke="#181512" stroke-width="1.2"/>
-      </svg>
-      <input id="tm" type="range" min="0" max="100" value="0" aria-label="Time of day">
-      <div id="room-status">Real Morning &rarr; Sunset render pair</div>
-      <div id="tabs">
-        <button class="tab" data-room="kitchen">Kitchen</button>
-        <button class="tab" data-room="living">Living</button>
-        <button class="tab" data-room="bedroom">Bedroom</button>
-        <button class="tab" data-room="bath">Bath / WC</button>
+    </section>
+
+    <!-- SCREEN 3: Popped-out slab layered over tower.jpg -->
+    <div class="slab-layer" id="slabLayer" aria-hidden="true">
+      <div class="slab-actor" id="slabActor">
+        <img src="slab_pop.png" alt="Floor apartment cutaway showing Kitchen, Living, Bath and Bedroom" class="slab-img" id="slabImg" draggable="false">
+
+        <button type="button" class="room-hotspot stem-down" id="hs-kitchen" data-room="kitchen" aria-label="Open kitchen view">
+          <span class="room-chip">Kitchen</span>
+        </button>
+        <button type="button" class="room-hotspot stem-up" id="hs-living" data-room="living" aria-label="Open living room view">
+          <span class="room-chip">Living</span>
+        </button>
+        <button type="button" class="room-hotspot stem-down" id="hs-bath" data-room="bath" aria-label="Open bathroom view">
+          <span class="room-chip">Bath / WC</span>
+        </button>
+        <button type="button" class="room-hotspot stem-up" id="hs-bedroom" data-room="bedroom" aria-label="Open bedroom sunlight view">
+          <span class="room-chip">Bedroom</span>
+        </button>
       </div>
     </div>
 
-    <div id="disc">Artist&rsquo;s impression &bull; Fictional concept project</div>
+    <!-- SCREEN 2: Floor balcony view (view3.jpg for 1–8, view15.jpg for 9–17) -->
+    <section class="layer view-layer is-hidden" id="viewLayer" aria-label="View from selected floor">
+      <img src="view15.jpg" alt="High floor balcony view over riverfront" class="view-img" id="view15Img" draggable="false">
+      <img src="view3.jpg" alt="Lower floor balcony view overlooking trees and street" class="view-img is-off" id="view3Img" draggable="false">
+      <div class="view-scrim-top"></div>
+      <div class="view-scrim-bottom"></div>
+    </section>
+
+    <!-- SCREEN 4: Room daylight view (exact Lakeside ambient glow + sun-panel setup) -->
+    <section class="layer room-layer is-hidden" id="roomLayer" aria-label="Room daylight viewer">
+      <div class="room-ambient" id="roomAmbient"></div>
+
+      <div class="sun-stage">
+        <img id="roomAmImg" class="sun-img" alt="Room morning view">
+        <img id="roomPmImg" class="sun-img sun-img-pm" alt="Room sunset view">
+        <video id="sunVideo" class="sun-video" muted playsinline webkit-playsinline preload="auto"></video>
+      </div>
+
+      <div class="sun-panel">
+        <div class="sun-time" id="sunTime">7:00 AM</div>
+        <div class="sun-phase" id="sunPhase">Morning Light</div>
+        <div class="sun-range-wrap">
+          <input
+            type="range"
+            id="sunSlider"
+            class="sun-range"
+            min="0"
+            max="660"
+            step="1"
+            value="0"
+            aria-label="Time of day from 7:00 AM to 6:00 PM"
+          >
+          <div class="sun-ticks" aria-hidden="true">
+            <span>7 AM</span>
+            <span>10 AM</span>
+            <span>1 PM</span>
+            <span>4 PM</span>
+            <span>6 PM</span>
+          </div>
+        </div>
+        <div class="room-tabs">
+          <button type="button" class="room-tab" data-room="kitchen">Kitchen</button>
+          <button type="button" class="room-tab" data-room="living">Living</button>
+          <button type="button" class="room-tab" data-room="bedroom">Bedroom</button>
+          <button type="button" class="room-tab" data-room="bath">Bath / WC</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Persistent top chrome -->
+    <header class="topbar">
+      <button type="button" class="back-btn" id="backBtn" aria-label="Back">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M15 5l-7 7 7 7"></path>
+        </svg>
+      </button>
+      <div class="brand" id="brandName">TERRACA 18</div>
+      <div class="top-pill is-empty" id="topPill">Floor 12</div>
+    </header>
+
+    <!-- Persistent bottom hint + disclaimer -->
+    <footer class="bottombar">
+      <div class="hint-pill" id="hintPill">Slide floors, or tap the yellow flat</div>
+      <p class="disclaimer">Artist's impression.</p>
+    </footer>
+
   </main>
 </div>
 
 <script>
-const $ = id => document.getElementById(id);
+(() => {
+  "use strict";
 
-const ROOMS = {
-  kitchen: {
-    title: 'Modular Kitchen',
-    size: "10'0\" × 11'0\"",
-    am: 'kitchen_am.jpg',
-    pm: 'kitchen_pm.jpg',     // drop real evening render here anytime to auto-enable crossfade
-    vid: 'kitchen.mp4',
-    desc: 'Open L-shaped modular kitchen with waterfall travertine island, walnut handleless lowers, matte cream uppers, flush ceiling chimney, and riverfront window.',
-    specs: [
-      ['Countertop', 'Honed travertine'],
-      ['Cabinetry', 'Walnut & matte cream'],
-      ['Appliances', 'Built-in oven & hob'],
-      ['Evening File', 'kitchen_pm.jpg (optional)']
-    ]
-  },
-  living: {
-    title: 'Living Room',
-    size: "16'0\" × 14'0\"",
-    am: 'living_am.jpg',
-    pm: 'living_pm.jpg',
-    vid: 'living.mp4',
-    desc: 'Airy river-facing living room featuring herringbone oak flooring, curved bouclé sofa, round travertine coffee table, fluted wood TV console, and full-height balcony glazing.',
-    specs: [
-      ['Flooring', 'Herringbone light oak'],
-      ['Glazing', 'Floor-to-ceiling slider'],
-      ['Feature Wall', 'Fluted wood TV cove'],
-      ['Evening File', 'living_pm.jpg (optional)']
-    ]
-  },
-  bedroom: {
-    title: 'Master Bedroom',
-    size: "13'0\" × 12'0\"",
-    am: 'bedroom_am.jpg',
-    pm: 'bedroom_pm.jpg',     // pixel-locked golden sunset render included!
-    vid: 'bedroom.mp4',
-    desc: 'Calm master suite with full-height balcony slider, fluted oak headboard wall, linen & terracotta bedding, bedside lamp, and real pixel-locked morning-to-sunset photography.',
-    specs: [
-      ['Morning Sun', '7:00 AM real render'],
-      ['Evening View', '6:00 PM real render'],
-      ['Headboard', 'Fluted oak + cove LED'],
-      ['Transition', 'True AM/PM photo lock']
-    ]
-  },
-  bath: {
-    title: 'Bathroom / WC',
-    size: "8'0\" × 6'0\"",
-    am: 'bath_am.jpg',
-    pm: 'bath_pm.jpg',
-    vid: 'bath.mp4',
-    desc: 'Standalone 2K en-suite spa bathroom: large-format travertine tiles, fluted walnut floating vanity, backlit pill mirror, wall-hung white WC with health faucet, and frameless glass rain shower.',
-    specs: [
-      ['Zones', 'Dry vanity/WC • Wet shower'],
-      ['Sanitaryware', 'Wall-hung WC + health faucet'],
-      ['Vanity', 'Fluted walnut + pill mirror'],
-      ['Evening File', 'bath_pm.jpg (optional)']
-    ]
+  const BUILDING_NAME = "TERRACA 18";
+  const DEFAULT_FLOOR = 12;
+  const MIN_FLOOR = 1;
+  const MAX_FLOOR = 17;
+
+  /* Exact pixel geometry measured from TERRACA 18 tower.jpg (756 x 1344) */
+  const TOWER_W = 756;
+  const TOWER_H = 1344;
+  const TOWER_X1 = 156;
+  const TOWER_X2 = 600;
+
+  /* Build Floor 1 (bottom slab above lobby) to Floor 17 (top slab under pergola) */
+  const FLOOR_BANDS = {};
+  for (let f = MIN_FLOOR; f <= MAX_FLOOR; f++) {
+    const top = Math.round(1067 - (f - 1) * ((1067 - 263) / 16));
+    FLOOR_BANDS[f] = [top, top + 46];
   }
-};
 
-const ROOM_ORDER = ['kitchen','living','bedroom','bath'];
-let mode = 'tower';
-let currentRoom = 'bedroom';
-let hasRealPmLoaded = false;
-let useVideo = false;
-let playTimer = null;
-let playDir = 1;
+  /* Tight cropped slab_pop.png exact natural aspect (689 x 162) */
+  const SLAB_ASPECT = 689 / 162;
 
-function syncDesktopSidebar(){
-  $('side-floor').textContent = 'Floor ' + $('fl').value;
-  $('side-time').textContent = $('time-label').textContent;
-  document.querySelectorAll('.side-btn').forEach(b => {
-    const matchGo = b.dataset.go && b.dataset.go === mode;
-    const matchRoom = b.dataset.room && mode === 'room' && b.dataset.room === currentRoom;
-    b.classList.toggle('active', !!(matchGo || matchRoom));
+  /* Room media definitions — auto-upgrades if *_pm.jpg or *.mp4 is placed beside index.html */
+  const ROOMS = {
+    kitchen: { label: "Kitchen",   am: "kitchen_am.jpg", pm: "kitchen_pm.jpg", vid: "kitchen.mp4" },
+    living:  { label: "Living",    am: "living_am.jpg",  pm: "living_pm.jpg",  vid: "living.mp4"  },
+    bedroom: { label: "Bedroom",   am: "bedroom_am.jpg", pm: "bedroom_pm.jpg", vid: "bedroom.mp4" },
+    bath:    { label: "Bath / WC", am: "bath_am.jpg",    pm: "bath_pm.jpg",    vid: "bath.mp4"    }
+  };
+
+  /* Elements */
+  const app = document.getElementById("app");
+  const topPill = document.getElementById("topPill");
+  const backBtn = document.getElementById("backBtn");
+  const hintPill = document.getElementById("hintPill");
+  const brandName = document.getElementById("brandName");
+
+  const towerHitArea = document.getElementById("towerHitArea");
+  const floorFrame = document.getElementById("floorFrame");
+  const slabBackdrop = document.getElementById("slabBackdrop");
+
+  const vsliderTrack = document.getElementById("vsliderTrack");
+  const vsliderFill = document.getElementById("vsliderFill");
+  const vsliderThumb = document.getElementById("vsliderThumb");
+  const floorLabel = document.getElementById("floorLabel");
+  const floorInput = document.getElementById("floorInput");
+
+  const viewLayer = document.getElementById("viewLayer");
+  const view3Img = document.getElementById("view3Img");
+  const view15Img = document.getElementById("view15Img");
+
+  const slabLayer = document.getElementById("slabLayer");
+  const slabActor = document.getElementById("slabActor");
+
+  const roomLayer = document.getElementById("roomLayer");
+  const roomAmbient = document.getElementById("roomAmbient");
+  const roomAmImg = document.getElementById("roomAmImg");
+  const roomPmImg = document.getElementById("roomPmImg");
+  const sunVideo = document.getElementById("sunVideo");
+  const sunSlider = document.getElementById("sunSlider");
+  const sunTime = document.getElementById("sunTime");
+  const sunPhase = document.getElementById("sunPhase");
+
+  document.title = BUILDING_NAME;
+  brandName.textContent = BUILDING_NAME;
+
+  let currentFloor = DEFAULT_FLOOR;
+  let currentRoom = "bedroom";
+  let screen = "tower"; // 'tower' | 'view' | 'slab' | 'room'
+  let sliderStopTimer = null;
+  let slabSettleTimer = null;
+  let isDraggingFloor = false;
+  let towerMetrics = null;
+  let hasRealPm = false;
+  let hasVideo = false;
+  let lastSeekTarget = null;
+  let seekRaf = null;
+
+  /* ---------- Exact object-fit: cover mapping ---------- */
+  function computeTowerMetrics() {
+    const cw = app.clientWidth;
+    const ch = app.clientHeight;
+    const scale = Math.max(cw / TOWER_W, ch / TOWER_H);
+    const rw = TOWER_W * scale;
+    const rh = TOWER_H * scale;
+    const ox = (cw - rw) / 2;
+    const oy = (ch - rh) / 2;
+    towerMetrics = { cw, ch, scale, rw, rh, ox, oy };
+    return towerMetrics;
+  }
+
+  function getFloorRect(floor) {
+    const m = towerMetrics || computeTowerMetrics();
+    const [y1, y2] = FLOOR_BANDS[floor];
+    const left = m.ox + TOWER_X1 * m.scale;
+    const width = (TOWER_X2 - TOWER_X1) * m.scale;
+    const top = m.oy + (y1 - 2) * m.scale;
+    const height = (y2 - y1 + 4) * m.scale;
+    return { left, top, width, height, cx: left + width / 2, cy: top + height / 2 };
+  }
+
+  function layoutTowerOverlay() {
+    const m = computeTowerMetrics();
+    const topBand = FLOOR_BANDS[MAX_FLOOR][0];
+    const botBand = FLOOR_BANDS[MIN_FLOOR][1];
+    towerHitArea.style.left = `${m.ox + TOWER_X1 * m.scale}px`;
+    towerHitArea.style.width = `${(TOWER_X2 - TOWER_X1) * m.scale}px`;
+    towerHitArea.style.top = `${m.oy + topBand * m.scale}px`;
+    towerHitArea.style.height = `${(botBand - topBand) * m.scale}px`;
+
+    positionFloorFrame(currentFloor);
+    if (screen === "slab") {
+      placeSlabTarget(currentFloor, false);
+    }
+  }
+
+  function positionFloorFrame(floor) {
+    const r = getFloorRect(floor);
+    floorFrame.style.left = `${r.left}px`;
+    floorFrame.style.width = `${r.width}px`;
+    floorFrame.style.top = `${r.top}px`;
+    floorFrame.style.height = `${r.height}px`;
+    floorFrame.setAttribute("aria-label", `Tap Floor ${floor} to slide out the flat`);
+  }
+
+  function updateSliderUI(floor) {
+    const pct = ((floor - MIN_FLOOR) / (MAX_FLOOR - MIN_FLOOR)) * 100;
+    vsliderFill.style.height = `${pct}%`;
+    vsliderThumb.style.bottom = `${pct}%`;
+    vsliderThumb.textContent = String(floor);
+    floorLabel.style.bottom = `${pct}%`;
+    floorLabel.innerHTML = `<span class="dot"></span>Floor ${floor}`;
+    floorInput.value = String(floor);
+    positionFloorFrame(floor);
+  }
+
+  /* ---------- Screen transitions ---------- */
+  function setScreen(next) {
+    screen = next;
+    app.dataset.screen = next;
+
+    viewLayer.classList.toggle("is-hidden", next !== "view");
+    roomLayer.classList.toggle("is-hidden", next !== "room");
+    slabLayer.setAttribute("aria-hidden", next === "slab" ? "false" : "true");
+
+    if (next === "tower") {
+      topPill.classList.add("is-empty");
+      hintPill.textContent = "Slide floors, or tap the yellow flat";
+      pauseVideoSafely();
+    } else if (next === "view") {
+      const isLow = currentFloor <= 8;
+      view3Img.classList.toggle("is-off", !isLow);
+      view15Img.classList.toggle("is-off", isLow);
+      topPill.textContent = `Floor ${currentFloor}`;
+      topPill.classList.remove("is-empty");
+      hintPill.textContent = "Tap anywhere to see this flat";
+    } else if (next === "slab") {
+      topPill.textContent = `Floor ${currentFloor}`;
+      topPill.classList.remove("is-empty");
+      hintPill.textContent = "Tap any room to step inside";
+    } else if (next === "room") {
+      topPill.textContent = ROOMS[currentRoom].label;
+      topPill.classList.remove("is-empty");
+      hintPill.textContent = "Drag the slider for daylight";
+    }
+  }
+
+  /* ---------- Slab pop-out animation (exact 0.7s overshoot) ---------- */
+  function getSlabFinalAndStart(floor) {
+    const m = towerMetrics || computeTowerMetrics();
+    const floorRect = getFloorRect(floor);
+
+    const finalW = Math.min(m.cw * 0.96, 444);
+    const finalH = finalW / SLAB_ASPECT;
+    const finalLeft = (m.cw - finalW) / 2;
+
+    const minTop = 128;
+    const maxTop = m.ch - finalH - 140;
+    const desiredTop = floorRect.cy - finalH / 2;
+    const finalTop = Math.max(minTop, Math.min(maxTop, desiredTop));
+
+    const finalCx = finalLeft + finalW / 2;
+    const finalCy = finalTop + finalH / 2;
+
+    const dx = floorRect.cx - finalCx;
+    const dy = floorRect.cy - finalCy;
+    const sx = floorRect.width / finalW;
+    const sy = floorRect.height / finalH;
+
+    return {
+      finalLeft, finalTop, finalW, finalH,
+      startTransform: `translate3d(${dx}px, ${dy}px, 0) scale(${sx}, ${sy})`,
+      endTransform: `translate3d(0, 0, 0) scale(1, 1)`
+    };
+  }
+
+  function placeSlabTarget(floor, animateIn) {
+    const g = getSlabFinalAndStart(floor);
+    slabActor.style.left = `${g.finalLeft}px`;
+    slabActor.style.top = `${g.finalTop}px`;
+    slabActor.style.width = `${g.finalW}px`;
+    slabActor.style.height = `${g.finalH}px`;
+
+    if (!animateIn) {
+      slabActor.style.transition = "none";
+      slabActor.style.transform = g.endTransform;
+      slabActor.classList.add("is-visible", "is-settled");
+      return;
+    }
+
+    slabActor.classList.remove("is-settled");
+    slabActor.style.transition = "none";
+    slabActor.style.transform = g.startTransform;
+    slabActor.classList.add("is-visible");
+
+    void slabActor.offsetWidth;
+
+    slabActor.style.transition = "transform 0.7s cubic-bezier(0.34, 1.38, 0.64, 1), opacity 0.16s ease";
+    slabActor.style.transform = g.endTransform;
+
+    clearTimeout(slabSettleTimer);
+    slabSettleTimer = setTimeout(() => {
+      if (screen === "slab") slabActor.classList.add("is-settled");
+    }, 680);
+  }
+
+  function openSlab() {
+    clearTimeout(sliderStopTimer);
+    setScreen("slab");
+    placeSlabTarget(currentFloor, true);
+  }
+
+  function closeSlabToTower() {
+    clearTimeout(slabSettleTimer);
+    slabActor.classList.remove("is-settled");
+    const g = getSlabFinalAndStart(currentFloor);
+    slabActor.style.transition = "transform 0.42s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.36s ease";
+    slabActor.style.transform = g.startTransform;
+    setScreen("tower");
+
+    setTimeout(() => {
+      if (screen === "tower") slabActor.classList.remove("is-visible");
+    }, 430);
+  }
+
+  /* ---------- Vertical floor slider interaction ---------- */
+  function floorFromPointerY(clientY) {
+    const rect = vsliderTrack.getBoundingClientRect();
+    const rel = 1 - (clientY - rect.top) / rect.height;
+    const clamped = Math.max(0, Math.min(1, rel));
+    return Math.round(MIN_FLOOR + clamped * (MAX_FLOOR - MIN_FLOOR));
+  }
+
+  function scheduleViewReveal(delayMs) {
+    clearTimeout(sliderStopTimer);
+    sliderStopTimer = setTimeout(() => {
+      if (screen === "tower" && !isDraggingFloor) setScreen("view");
+    }, delayMs);
+  }
+
+  vsliderTrack.addEventListener("pointerdown", (e) => {
+    e.preventDefault();
+    clearTimeout(sliderStopTimer);
+    isDraggingFloor = true;
+    floorFrame.classList.add("is-dragging");
+    try {
+      if (e.pointerId !== undefined && vsliderTrack.setPointerCapture) {
+        vsliderTrack.setPointerCapture(e.pointerId);
+      }
+    } catch (_) {}
+
+    const f = floorFromPointerY(e.clientY);
+    if (f !== currentFloor) {
+      currentFloor = f;
+      updateSliderUI(f);
+    }
   });
-}
 
-function floorTopPct(f){
-  return 79.4 - (f - 1) * ((79.4 - 19.6) / 16);
-}
-function moveFrame(){
-  const f = +$('fl').value;
-  $('floor-frame').style.top = floorTopPct(f) + 'cqh';
-  $('fl-pill').textContent = 'Floor ' + f;
-  $('side-floor').textContent = 'Floor ' + f;
-  if (mode === 'view') updateBalconyView(f);
-}
+  vsliderTrack.addEventListener("pointermove", (e) => {
+    if (!isDraggingFloor) return;
+    const f = floorFromPointerY(e.clientY);
+    if (f !== currentFloor) {
+      currentFloor = f;
+      updateSliderUI(f);
+    }
+  });
 
-function updateBalconyView(f){
-  const isLow = f <= 8;
-  $('v-low').classList.toggle('on', isLow);
-  $('v-high').classList.toggle('on', !isLow);
-  $('view-note').style.display = isLow ? 'none' : 'block';
-}
-
-function stopAutoPlay(){
-  if (playTimer){ clearInterval(playTimer); playTimer = null; }
-  $('play-btn').classList.remove('playing');
-  $('play-btn').innerHTML = '&#9654; Play Day';
-}
-
-function closeSheet(){ $('sheet').classList.remove('open'); }
-
-function showFloorPlanSheet(){
-  $('sheet-title').textContent = 'Typical Floor Plan (1,240 sq.ft)';
-  $('sheet-desc').textContent = 'Left-to-right layout matching the slid-out cutaway slab so every room shares the riverfront horizon.';
-  $('sheet-specs').innerHTML = `
-    <div class="spec"><b>Kitchen</b>10'0" × 11'0" • Left</div>
-    <div class="spec"><b>Living Room</b>16'0" × 14'0" • Center</div>
-    <div class="spec"><b>Bedroom</b>13'0" × 12'0" • Right Front</div>
-    <div class="spec"><b>Bath / WC</b>8'0" × 6'0" • Back Right</div>
-    <div class="spec" style="grid-column:span 2"><b>Wrap-Around Balcony</b>36'0" × 5'0" • Clear glass &amp; planters</div>
-  `;
-  $('sheet').classList.add('open');
-}
-
-function showRoomInfoSheet(){
-  const r = ROOMS[currentRoom];
-  $('sheet-title').textContent = `${r.title} (${r.size})`;
-  $('sheet-desc').textContent = r.desc;
-  $('sheet-specs').innerHTML = r.specs.map(([k,v]) => `<div class="spec"><b>${k}</b>${v}</div>`).join('');
-  $('sheet').classList.add('open');
-}
-
-function setMode(next){
-  mode = next;
-  $('stage').dataset.mode = next;
-  closeSheet();
-  if (next !== 'room') stopAutoPlay();
-
-  $('view-wrap').classList.toggle('on', next === 'view');
-  $('room-view').classList.toggle('on', next === 'room');
-  $('slab').classList.toggle('out', next === 'flat');
-
-  $('tower-hit').style.display = next === 'tower' ? 'block' : 'none';
-  $('floor-frame').style.opacity = next === 'tower' ? '1' : '0';
-  $('brand-pill').style.display = next === 'tower' ? 'flex' : 'none';
-  $('back').style.display = next === 'tower' ? 'none' : 'block';
-
-  $('fl-wrap').style.display = (next === 'tower' || next === 'view') ? 'flex' : 'none';
-  $('view-note').style.display = (next === 'view' && +$('fl').value > 8) ? 'block' : 'none';
-
-  $('room-tag').style.display = next === 'room' ? 'block' : 'none';
-  $('info-btn').style.display = next === 'room' ? 'block' : 'none';
-  $('plan-btn').style.display = next === 'flat' ? 'block' : 'none';
-
-  document.querySelectorAll('.pin').forEach(p => p.style.display = next === 'flat' ? 'flex' : 'none');
-  $('controls').style.display = next === 'room' ? 'flex' : 'none';
-
-  const ab = $('action-bar');
-  if (next === 'tower'){
-    ab.style.display = 'flex';
-    $('btn-view').style.display = 'inline-block';
-    $('btn-open').style.display = 'inline-block';
-    $('btn-open').textContent = 'Open Flat →';
-  } else if (next === 'view'){
-    ab.style.display = 'flex';
-    $('btn-view').style.display = 'none';
-    $('btn-open').style.display = 'inline-block';
-    $('btn-open').textContent = 'Open Flat →';
-  } else if (next === 'flat'){
-    ab.style.display = 'flex';
-    $('btn-view').style.display = 'inline-block';
-    $('btn-view').textContent = 'Balcony View';
-    $('btn-open').style.display = 'none';
-  } else {
-    ab.style.display = 'none';
+  function finishSliderDrag() {
+    if (!isDraggingFloor) return;
+    isDraggingFloor = false;
+    floorFrame.classList.remove("is-dragging");
+    scheduleViewReveal(750);
   }
 
-  if (next === 'view') updateBalconyView(+$('fl').value);
-  moveFrame();
-  syncDesktopSidebar();
-}
+  vsliderTrack.addEventListener("pointerup", finishSliderDrag);
+  vsliderTrack.addEventListener("pointercancel", finishSliderDrag);
 
-function openRoom(key){
-  currentRoom = key;
-  const r = ROOMS[key];
-  $('room-tag').textContent = r.title;
-  document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.room === key));
+  floorInput.addEventListener("input", () => {
+    currentFloor = Number(floorInput.value);
+    updateSliderUI(currentFloor);
+    scheduleViewReveal(650);
+  });
 
-  $('room-am').src = r.am;
-  $('room-am').style.filter = 'none';
-  $('room-pm').style.opacity = 0;
-  hasRealPmLoaded = false;
+  floorFrame.addEventListener("click", (e) => {
+    e.stopPropagation();
+    if (screen === "tower") openSlab();
+  });
 
-  const pmImg = $('room-pm');
-  pmImg.onload = () => {
-    hasRealPmLoaded = true;
-    $('room-status').textContent = 'True AM → PM photo crossfade active';
-    updateDaylight();
-  };
-  pmImg.onerror = () => {
-    hasRealPmLoaded = false;
-    $('room-status').textContent = `Morning render • drop ${r.pm} for real evening crossfade`;
-    updateDaylight();
-  };
-  pmImg.src = r.pm;
+  floorFrame.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      if (screen === "tower") openSlab();
+    }
+  });
 
-  useVideo = false;
-  const v = $('room-vid');
-  v.style.opacity = 0;
-  v.onloadedmetadata = () => {
-    useVideo = true;
-    v.style.opacity = 1;
-    $('room-status').textContent = `Video time-lapse (${r.vid}) active`;
-    updateDaylight();
-  };
-  v.onerror = () => { useVideo = false; v.style.opacity = 0; };
-  v.src = r.vid;
+  towerHitArea.addEventListener("click", (e) => {
+    if (screen !== "tower") return;
+    const m = towerMetrics || computeTowerMetrics();
+    const imgY = (e.clientY - app.getBoundingClientRect().top - m.oy) / m.scale;
 
-  $('tm').value = 0;
-  setMode('room');
-  updateDaylight();
-}
+    let hit = null;
+    for (let f = MIN_FLOOR; f <= MAX_FLOOR; f++) {
+      const [y1, y2] = FLOOR_BANDS[f];
+      if (imgY >= y1 - 4 && imgY <= y2 + 4) { hit = f; break; }
+    }
+    if (hit === null) return;
 
-function smoothstep(a, b, x){
-  const t = Math.max(0, Math.min(1, (x - a) / (b - a)));
-  return t * t * (3 - 2 * t);
-}
+    clearTimeout(sliderStopTimer);
+    if (hit === currentFloor) openSlab();
+    else {
+      currentFloor = hit;
+      updateSliderUI(hit);
+    }
+  });
 
-// Pure, natural photography-grade transition — ZERO fake glow blobs or colored tints!
-function updateDaylight(){
-  const d = Math.max(0, Math.min(1, +$('tm').value / 100));
-  const hFloat = 7 + 11 * d; // 7:00 AM -> 6:00 PM
-  const H = Math.floor(hFloat);
-  const M = Math.floor((hFloat - H) * 12) * 5;
-  const h12 = H > 12 ? H - 12 : H;
-  const clock = `${h12}:${String(M).padStart(2,'0')} ${H >= 12 ? 'PM' : 'AM'}`;
-  $('time-label').textContent = clock;
-  $('side-time').textContent = clock;
+  slabBackdrop.addEventListener("click", () => {
+    if (screen === "slab") closeSlabToTower();
+  });
 
-  const phase =
-    d < 0.22 ? 'Morning Sunlight' :
-    d < 0.62 ? 'Midday Daylight' :
-    d < 0.84 ? 'Warm Afternoon' :
-    hasRealPmLoaded ? 'Golden Sunset' : 'Evening Mood';
-  $('light-mode').textContent = phase;
+  viewLayer.addEventListener("click", () => {
+    if (screen === "view") openSlab();
+  });
 
-  // Move Sun Arc indicator cleanly from East (7 AM) -> Noon -> West (6 PM)
-  const sx = (1-d)*(1-d)*18 + 2*(1-d)*d*160 + d*d*302;
-  const sy = (1-d)*(1-d)*28 + 2*(1-d)*d*(-12) + d*d*28;
-  $('sun-dot').setAttribute('cx', sx.toFixed(1));
-  $('sun-dot').setAttribute('cy', sy.toFixed(1));
-  $('sun-halo').setAttribute('cx', sx.toFixed(1));
-  $('sun-halo').setAttribute('cy', sy.toFixed(1));
-  $('sun-dot').setAttribute('fill', d < 0.72 ? '#ffdf88' : '#ff9d5c');
-  $('sun-trail').style.strokeDasharray = `${(315 * d).toFixed(1)} 315`;
+  /* ---------- Room opening & exact Lakeside daylight mood engine ---------- */
+  function openRoom(key) {
+    currentRoom = key;
+    const r = ROOMS[key];
+    document.querySelectorAll(".room-tab").forEach((t) => {
+      t.classList.toggle("active", t.dataset.room === key);
+    });
 
-  if (useVideo){
-    const v = $('room-vid');
-    if (v.duration) v.currentTime = d * Math.max(0.1, v.duration - 0.05);
-    return;
+    hasRealPm = false;
+    hasVideo = false;
+    sunVideo.style.opacity = 0;
+    roomPmImg.style.opacity = 0;
+    roomAmImg.style.filter = "none";
+    roomAmImg.src = r.am;
+
+    roomPmImg.onload = () => { hasRealPm = true; updateSunMood(Number(sunSlider.value)); };
+    roomPmImg.onerror = () => { hasRealPm = false; updateSunMood(Number(sunSlider.value)); };
+    roomPmImg.src = r.pm;
+
+    pauseVideoSafely();
+    sunVideo.onloadedmetadata = () => {
+      hasVideo = true;
+      sunVideo.style.opacity = 1;
+      pauseVideoSafely();
+      queueVideoSeek(Number(sunSlider.value) / 660);
+    };
+    sunVideo.onerror = () => { hasVideo = false; sunVideo.style.opacity = 0; };
+    sunVideo.src = r.vid;
+
+    updateSunMood(Number(sunSlider.value));
+    setScreen("room");
   }
 
-  if (hasRealPmLoaded){
-    // TRUE PIXEL-LOCKED PHOTO CROSSFADE (zero artificial filters on either render!)
-    $('room-am').style.filter = 'none';
-    $('room-pm').style.opacity = smoothstep(0.08, 0.96, d).toFixed(3);
-  } else {
-    // Untouched morning photograph + ultra-subtle DSLR exposure/warmth trim ONLY (zero fog/blobs!)
-    $('room-pm').style.opacity = 0;
-    const elev = Math.sin(Math.PI * d);
-    const dusk = smoothstep(0.68, 1.0, d);
-    const bright = 0.99 + elev * 0.04 - dusk * 0.16;
-    const warm = dusk * 0.12;
-    $('room-am').style.filter = `brightness(${bright.toFixed(3)}) sepia(${warm.toFixed(3)})`;
+  document.querySelectorAll("[data-room]").forEach((el) => {
+    el.addEventListener("click", (e) => {
+      e.stopPropagation();
+      openRoom(el.dataset.room);
+    });
+  });
+
+  backBtn.addEventListener("click", () => {
+    clearTimeout(sliderStopTimer);
+    if (screen === "room") {
+      pauseVideoSafely();
+      setScreen("slab");
+      placeSlabTarget(currentFloor, false);
+    } else if (screen === "slab") {
+      closeSlabToTower();
+    } else if (screen === "view") {
+      setScreen("tower");
+    } else {
+      currentFloor = DEFAULT_FLOOR;
+      updateSliderUI(currentFloor);
+    }
+  });
+
+  function formatDayTime(minsSince7) {
+    const total = 7 * 60 + minsSince7;
+    const h24 = Math.floor(total / 60);
+    const m = total % 60;
+    const suffix = h24 >= 12 ? "PM" : "AM";
+    const h12 = h24 % 12 === 0 ? 12 : h24 % 12;
+    return `${h12}:${String(m).padStart(2, "0")} ${suffix}`;
   }
-}
 
-$('tower-hit').onclick = e => {
-  const rect = $('tower-hit').getBoundingClientRect();
-  const relY = (e.clientY - rect.top) / rect.height;
-  const targetFloor = Math.max(1, Math.min(17, Math.round(17 - relY * 16)));
-  if (targetFloor === +$('fl').value){
-    setMode('flat');
-  } else {
-    $('fl').value = targetFloor;
-    moveFrame();
+  /* Exact Lakeside radial ambient glow phases + clean real media crossfade */
+  function updateSunMood(minsSince7) {
+    const t = minsSince7 / 660;
+    sunTime.textContent = formatDayTime(minsSince7);
+
+    if (t < 0.25) {
+      sunPhase.textContent = "Morning Light";
+      roomAmbient.style.background = "radial-gradient(circle at 50% 42%, rgba(165, 205, 245, 0.20), transparent 68%)";
+    } else if (t < 0.58) {
+      sunPhase.textContent = "Midday Sun";
+      roomAmbient.style.background = "radial-gradient(circle at 50% 42%, rgba(255, 240, 205, 0.18), transparent 68%)";
+    } else if (t < 0.82) {
+      sunPhase.textContent = "Afternoon Glow";
+      roomAmbient.style.background = "radial-gradient(circle at 50% 42%, rgba(255, 196, 120, 0.22), transparent 68%)";
+    } else {
+      sunPhase.textContent = "Golden Sunset";
+      roomAmbient.style.background = "radial-gradient(circle at 50% 42%, rgba(240, 128, 62, 0.28), transparent 68%)";
+    }
+
+    if (hasVideo) {
+      queueVideoSeek(t);
+      return;
+    }
+
+    if (hasRealPm) {
+      // True pixel-locked AM -> PM photo crossfade (bedroom_am.jpg -> bedroom_pm.jpg)
+      roomAmImg.style.filter = "none";
+      roomPmImg.style.opacity = t.toFixed(3);
+    } else {
+      // Gentle natural daylight shift synced with ambient glow until room_pm.jpg is added
+      roomPmImg.style.opacity = 0;
+      const elev = Math.sin(Math.PI * t);
+      const bright = 0.96 + elev * 0.05 - Math.max(0, t - 0.65) * 0.22;
+      const warm = Math.max(0, (t - 0.45) / 0.55) * 0.18;
+      roomAmImg.style.filter = `brightness(${bright.toFixed(3)}) sepia(${warm.toFixed(3)})`;
+    }
   }
-};
 
-$('fl').oninput = moveFrame;
-$('btn-view').onclick = () => setMode('view');
-$('btn-open').onclick = () => setMode('flat');
-$('back').onclick = () => {
-  if ($('sheet').classList.contains('open')) return closeSheet();
-  setMode(mode === 'room' ? 'flat' : 'tower');
-};
-$('plan-btn').onclick = () => $('sheet').classList.contains('open') ? closeSheet() : showFloorPlanSheet();
-$('info-btn').onclick = () => $('sheet').classList.contains('open') ? closeSheet() : showRoomInfoSheet();
-$('sheet-close').onclick = closeSheet;
-$('tm').oninput = () => { stopAutoPlay(); updateDaylight(); };
-
-$('play-btn').onclick = () => {
-  if (playTimer){ stopAutoPlay(); return; }
-  $('play-btn').classList.add('playing');
-  $('play-btn').innerHTML = '&#10074;&#10074; Pause';
-  if (+$('tm').value >= 99) playDir = -1;
-  if (+$('tm').value <= 1) playDir = 1;
-  playTimer = setInterval(() => {
-    let v = +$('tm').value + playDir * 1.4;
-    if (v >= 100){ v = 100; playDir = -1; }
-    if (v <= 0){ v = 0; playDir = 1; }
-    $('tm').value = v;
-    updateDaylight();
-  }, 45);
-};
-
-document.querySelectorAll('[data-room]').forEach(el => {
-  el.onclick = () => openRoom(el.dataset.room);
-});
-document.querySelectorAll('.side-btn[data-go]').forEach(el => {
-  el.onclick = () => setMode(el.dataset.go);
-});
-
-window.addEventListener('keydown', e => {
-  if (e.key === 'Escape'){
-    if ($('sheet').classList.contains('open')) closeSheet();
-    else if (mode === 'room') setMode('flat');
-    else if (mode !== 'tower') setMode('tower');
-  } else if (e.key === 'ArrowUp' && (mode === 'tower' || mode === 'view')){
-    $('fl').value = Math.min(17, +$('fl').value + 1); moveFrame();
-  } else if (e.key === 'ArrowDown' && (mode === 'tower' || mode === 'view')){
-    $('fl').value = Math.max(1, +$('fl').value - 1); moveFrame();
-  } else if (e.key === 'ArrowRight' && mode === 'room'){
-    openRoom(ROOM_ORDER[(ROOM_ORDER.indexOf(currentRoom) + 1) % ROOM_ORDER.length]);
-  } else if (e.key === 'ArrowLeft' && mode === 'room'){
-    openRoom(ROOM_ORDER[(ROOM_ORDER.indexOf(currentRoom) + ROOM_ORDER.length - 1) % ROOM_ORDER.length]);
-  } else if (e.key === ' ' && mode === 'room'){
-    e.preventDefault(); $('play-btn').click();
+  function pauseVideoSafely() {
+    if (!sunVideo.paused) {
+      try { sunVideo.pause(); } catch (_) {}
+    }
   }
-});
 
-['kitchen_am.jpg','living_am.jpg','bedroom_am.jpg','bedroom_pm.jpg','bath_am.jpg','slab.png','view3.jpg','view15.jpg']
-  .forEach(src => { const i = new Image(); i.src = src; });
+  function applyVideoSeek() {
+    seekRaf = null;
+    if (lastSeekTarget === null) return;
+    if (!isFinite(sunVideo.duration) || sunVideo.duration <= 0) return;
+    const maxT = Math.max(0, sunVideo.duration - 0.04);
+    const target = Math.max(0, Math.min(maxT, lastSeekTarget * sunVideo.duration));
+    if (!sunVideo.seeking) {
+      try { sunVideo.currentTime = target; } catch (_) {}
+      lastSeekTarget = null;
+    }
+  }
 
-setMode('tower');
+  function queueVideoSeek(ratio) {
+    lastSeekTarget = ratio;
+    if (!seekRaf) seekRaf = requestAnimationFrame(applyVideoSeek);
+  }
+
+  sunVideo.addEventListener("seeked", () => {
+    if (lastSeekTarget !== null && !seekRaf) seekRaf = requestAnimationFrame(applyVideoSeek);
+  });
+  sunVideo.addEventListener("play", pauseVideoSafely);
+
+  sunSlider.addEventListener("input", () => {
+    const val = Number(sunSlider.value);
+    updateSunMood(val);
+    pauseVideoSafely();
+    if (hasVideo) queueVideoSeek(val / 660);
+  });
+
+  /* Resize handling */
+  window.addEventListener("resize", layoutTowerOverlay, { passive: true });
+  if (window.ResizeObserver) {
+    new ResizeObserver(layoutTowerOverlay).observe(app);
+  }
+
+  /* Preload room renders for instant switching */
+  ["kitchen_am.jpg","living_am.jpg","bedroom_am.jpg","bedroom_pm.jpg","bath_am.jpg","slab_pop.png","view3.jpg","view15.jpg"]
+    .forEach((src) => { const i = new Image(); i.src = src; });
+
+  /* Init */
+  updateSliderUI(currentFloor);
+  updateSunMood(0);
+  layoutTowerOverlay();
+  setScreen("tower");
+})();
 </script>
 </body>
 </html>
