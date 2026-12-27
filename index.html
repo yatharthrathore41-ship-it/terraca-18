@@ -755,6 +755,191 @@
 
   .top-pill.is-empty { opacity: 0; }
 
+  /* 360° launch pill in top bar */
+  .pano-launch-btn {
+    height: 38px;
+    padding: 0 13px;
+    border-radius: 999px;
+    border: 1.5px solid var(--yellow);
+    background: rgba(16, 18, 22, 0.78);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    color: var(--yellow);
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    cursor: pointer;
+    pointer-events: auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.38);
+    transition: transform 0.14s ease, background 0.18s ease, color 0.18s ease;
+  }
+  .pano-launch-btn:hover { background: var(--yellow); color: #16181d; }
+  .pano-launch-btn:active { transform: scale(0.94); }
+
+  /* Direct rooftop terrace hotspot on the tower */
+  .terrace-pin {
+    position: absolute;
+    left: 50%;
+    top: 13.5%;
+    transform: translateX(-50%);
+    z-index: 6;
+    padding: 5px 11px;
+    border-radius: 999px;
+    background: rgba(15, 19, 27, 0.84);
+    border: 1.5px solid var(--yellow);
+    color: #fff;
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    cursor: pointer;
+    white-space: nowrap;
+    backdrop-filter: blur(8px);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.42);
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    transition: opacity 0.25s ease, transform 0.15s ease;
+  }
+  .terrace-pin::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--yellow);
+  }
+  .terrace-pin:active { transform: translateX(-50%) scale(0.94); }
+  .app:not([data-screen="tower"]) .terrace-pin { opacity: 0; pointer-events: none; }
+
+  /* ---------- 360° SURROUNDINGS PANORAMA LAYER ---------- */
+  .pano-layer {
+    z-index: 18;
+    background: #0d1015;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .pano-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    cursor: grab;
+    touch-action: none;
+    display: block;
+  }
+  .pano-canvas:active { cursor: grabbing; }
+
+  .pano-scrim-top {
+    position: absolute; top: 0; left: 0; right: 0; height: 110px;
+    background: linear-gradient(to bottom, rgba(10, 14, 22, 0.62), transparent);
+    pointer-events: none; z-index: 2;
+  }
+  .pano-scrim-bottom {
+    position: absolute; left: 0; right: 0; bottom: 0; height: 195px;
+    background: linear-gradient(to top, rgba(10, 14, 22, 0.88), transparent);
+    pointer-events: none; z-index: 2;
+  }
+
+  .pano-compass {
+    position: absolute;
+    left: 50%;
+    top: calc(64px + var(--safe-top));
+    transform: translateX(-50%);
+    z-index: 4;
+    padding: 5px 13px;
+    border-radius: 999px;
+    background: rgba(15, 19, 27, 0.72);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    backdrop-filter: blur(10px);
+    font-size: 11.5px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    font-variant-numeric: tabular-nums;
+    color: #fff;
+    pointer-events: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .pano-compass span.dir { color: var(--yellow); }
+
+  .pano-panel {
+    position: absolute;
+    left: 14px;
+    right: 14px;
+    bottom: calc(66px + var(--safe-bottom));
+    z-index: 4;
+    padding: 12px 14px;
+    border-radius: 20px;
+    background: rgba(15, 19, 27, 0.78);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .pano-tabs {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+  }
+  .pano-tab {
+    padding: 9px 6px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    background: rgba(255, 255, 255, 0.07);
+    color: #fff;
+    font-size: 11.5px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.16s ease;
+  }
+  .pano-tab.active {
+    background: var(--yellow);
+    color: #16181d;
+    border-color: var(--yellow);
+  }
+
+  .pano-tools {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .pano-btn-group {
+    display: inline-flex;
+    gap: 6px;
+    align-items: center;
+  }
+  .pano-tool-btn {
+    height: 32px;
+    padding: 0 12px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    background: rgba(255, 255, 255, 0.09);
+    color: #fff;
+    font-size: 11.5px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .pano-tool-btn.active {
+    background: rgba(255, 216, 59, 0.22);
+    border-color: var(--yellow);
+    color: var(--yellow);
+  }
+  .pano-meta {
+    font-size: 11px;
+    color: rgba(247, 244, 238, 0.72);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
   /* ---------- GLOBAL BOTTOM BAR ---------- */
   .bottombar {
     position: absolute;
@@ -807,6 +992,7 @@
       <div class="tower-scrim-bottom"></div>
 
       <div class="tower-hit-area" id="towerHitArea" aria-hidden="true"></div>
+      <button type="button" class="terrace-pin" id="terracePin" aria-label="Open Terrace 360° view">Terrace 360°</button>
       <div class="floor-frame" id="floorFrame" role="button" tabindex="0" aria-label="Open selected floor"></div>
       <div class="slab-backdrop" id="slabBackdrop"></div>
 
@@ -894,6 +1080,34 @@
       </div>
     </section>
 
+    <!-- SCREEN 5: Interactive 360° Terrace & Exterior Surroundings Panorama -->
+    <section class="layer pano-layer is-hidden" id="panoLayer" aria-label="360-degree terrace and exterior surroundings viewer">
+      <canvas class="pano-canvas" id="panoCanvas"></canvas>
+      <div class="pano-scrim-top"></div>
+      <div class="pano-scrim-bottom"></div>
+
+      <div class="pano-compass" id="panoCompass">
+        <span class="dir" id="panoDir">N</span>
+        <span id="panoDeg">0°</span>
+      </div>
+
+      <div class="pano-panel">
+        <div class="pano-tabs">
+          <button type="button" class="pano-tab active" data-pano="terrace">Terrace 360°</button>
+          <button type="button" class="pano-tab" data-pano="park">Park / Plaza</button>
+          <button type="button" class="pano-tab" data-pano="aerial">Aerial 360°</button>
+        </div>
+        <div class="pano-tools">
+          <span class="pano-meta" id="panoDesc">Rooftop pergola • 18th level</span>
+          <div class="pano-btn-group">
+            <button type="button" class="pano-tool-btn active" id="panoAutoBtn">Auto-Pan</button>
+            <button type="button" class="pano-tool-btn" id="panoZoomOut" aria-label="Zoom out">&minus;</button>
+            <button type="button" class="pano-tool-btn" id="panoZoomIn" aria-label="Zoom in">+</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- Persistent top chrome -->
     <header class="topbar">
       <button type="button" class="back-btn" id="backBtn" aria-label="Back">
@@ -902,7 +1116,10 @@
         </svg>
       </button>
       <div class="brand" id="brandName">TERRACA 18</div>
-      <div class="top-pill is-empty" id="topPill">Floor 12</div>
+      <div style="display:flex;align-items:center;gap:6px;pointer-events:auto">
+        <button type="button" class="pano-launch-btn" id="panoLaunchBtn" aria-label="Open 360° surroundings view">360°</button>
+        <div class="top-pill is-empty" id="topPill">Floor 12</div>
+      </div>
     </header>
 
     <!-- Persistent bottom hint + disclaimer -->
@@ -947,6 +1164,13 @@
     bath:    { label: "Bath / WC", am: "bath_am.jpg",    pm: "bath_pm.jpg",    vid: "bath.mp4"    }
   };
 
+  /* 360° Surroundings Panoramas */
+  const PANOS = {
+    terrace: { src: "pano_terrace.jpg", label: "Terrace 360°", desc: "Rooftop pergola • 18th level" },
+    park:    { src: "pano_park.jpg",    label: "Park / Plaza", desc: "Riverfront plaza • outside tower" },
+    aerial:  { src: "pano_aerial.jpg",  label: "Aerial 360°",  desc: "Surrounding river, bridge & skyline" }
+  };
+
   /* Elements */
   const app = document.getElementById("app");
   const topPill = document.getElementById("topPill");
@@ -980,12 +1204,24 @@
   const sunTime = document.getElementById("sunTime");
   const sunPhase = document.getElementById("sunPhase");
 
+  const panoLayer = document.getElementById("panoLayer");
+  const panoCanvas = document.getElementById("panoCanvas");
+  const panoCtx = panoCanvas.getContext("2d");
+  const panoLaunchBtn = document.getElementById("panoLaunchBtn");
+  const terracePin = document.getElementById("terracePin");
+  const panoDir = document.getElementById("panoDir");
+  const panoDeg = document.getElementById("panoDeg");
+  const panoDesc = document.getElementById("panoDesc");
+  const panoAutoBtn = document.getElementById("panoAutoBtn");
+  const panoZoomIn = document.getElementById("panoZoomIn");
+  const panoZoomOut = document.getElementById("panoZoomOut");
+
   document.title = BUILDING_NAME;
   brandName.textContent = BUILDING_NAME;
 
   let currentFloor = DEFAULT_FLOOR;
   let currentRoom = "bedroom";
-  let screen = "tower"; // 'tower' | 'view' | 'slab' | 'room'
+  let screen = "tower"; // 'tower' | 'view' | 'slab' | 'room' | 'pano'
   let sliderStopTimer = null;
   let slabSettleTimer = null;
   let isDraggingFloor = false;
@@ -994,6 +1230,18 @@
   let hasVideo = false;
   let lastSeekTarget = null;
   let seekRaf = null;
+
+  /* 360° Panorama state */
+  const panoImages = {};
+  let activePano = "terrace";
+  let panoPos = 0.5;          // 0 (left edge) -> 1 (right edge)
+  let panoVel = 0;
+  let panoZoom = 1.0;         // 1.0 -> 1.8
+  let panoAuto = true;
+  let panoAutoDir = 1;
+  let panoDragging = false;
+  let panoLastX = 0;
+  let panoRaf = null;
 
   /* ---------- Exact object-fit: cover mapping ---------- */
   function computeTowerMetrics() {
@@ -1060,7 +1308,18 @@
 
     viewLayer.classList.toggle("is-hidden", next !== "view");
     roomLayer.classList.toggle("is-hidden", next !== "room");
+    panoLayer.classList.toggle("is-hidden", next !== "pano");
     slabLayer.setAttribute("aria-hidden", next === "slab" ? "false" : "true");
+    panoLaunchBtn.style.display = (next === "tower" || next === "view") ? "inline-flex" : "none";
+
+    if (next === "pano") {
+      topPill.classList.add("is-empty");
+      hintPill.textContent = "Drag left or right to look around";
+      pauseVideoSafely();
+      startPanoLoop();
+    } else {
+      stopPanoLoop();
+    }
 
     if (next === "tower") {
       topPill.classList.add("is-empty");
@@ -1302,7 +1561,9 @@
 
   backBtn.addEventListener("click", () => {
     clearTimeout(sliderStopTimer);
-    if (screen === "room") {
+    if (screen === "pano") {
+      setScreen("tower");
+    } else if (screen === "room") {
       pauseVideoSafely();
       setScreen("slab");
       placeSlabTarget(currentFloor, false);
@@ -1315,6 +1576,126 @@
       updateSliderUI(currentFloor);
     }
   });
+
+  /* ---------- Interactive 360° Panoramic Viewer (smooth drag + inertia + zoom) ---------- */
+  function loadPano(key) {
+    if (!panoImages[key]) {
+      const im = new Image();
+      im.src = PANOS[key].src;
+      panoImages[key] = im;
+    }
+    return panoImages[key];
+  }
+
+  function openPano(key) {
+    activePano = key || activePano;
+    loadPano(activePano);
+    document.querySelectorAll(".pano-tab").forEach((t) => {
+      t.classList.toggle("active", t.dataset.pano === activePano);
+    });
+    panoDesc.textContent = PANOS[activePano].desc;
+    panoPos = 0.5;
+    panoVel = 0;
+    panoZoom = 1.0;
+    if (screen !== "pano") setScreen("pano");
+    drawPanoFrame();
+  }
+
+  function compassLabel(deg) {
+    const dirs = ["N","NE","E","SE","S","SW","W","NW"];
+    return dirs[Math.round(deg / 45) % 8];
+  }
+
+  function drawPanoFrame() {
+    const cw = app.clientWidth;
+    const ch = app.clientHeight;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    if (panoCanvas.width !== Math.round(cw * dpr) || panoCanvas.height !== Math.round(ch * dpr)) {
+      panoCanvas.width = Math.round(cw * dpr);
+      panoCanvas.height = Math.round(ch * dpr);
+    }
+    panoCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    panoCtx.clearRect(0, 0, cw, ch);
+
+    const img = loadPano(activePano);
+    if (!img.complete || img.naturalWidth === 0) {
+      panoCtx.fillStyle = "#12161d";
+      panoCtx.fillRect(0, 0, cw, ch);
+      return;
+    }
+
+    const drawH = ch * panoZoom;
+    const drawW = drawH * (img.naturalWidth / img.naturalHeight);
+    const maxOffset = Math.max(0, drawW - cw);
+    const offsetX = Math.max(0, Math.min(maxOffset, panoPos * maxOffset));
+    const offsetY = (ch - drawH) / 2;
+
+    panoCtx.drawImage(img, -offsetX, offsetY, drawW, drawH);
+
+    // Update live compass heading pill (mapped across wide panoramic arc)
+    const deg = Math.round(((panoPos * 300) + 360) % 360);
+    panoDir.textContent = compassLabel(deg);
+    panoDeg.textContent = `${deg}°`;
+  }
+
+  function panoTick() {
+    if (screen !== "pano") { panoRaf = null; return; }
+    if (!panoDragging) {
+      if (Math.abs(panoVel) > 0.00008) {
+        panoPos += panoVel;
+        panoVel *= 0.92;
+        if (panoPos < 0) { panoPos = 0; panoVel = 0; }
+        if (panoPos > 1) { panoPos = 1; panoVel = 0; }
+      } else if (panoAuto) {
+        panoPos += panoAutoDir * 0.00085;
+        if (panoPos >= 1) { panoPos = 1; panoAutoDir = -1; }
+        if (panoPos <= 0) { panoPos = 0; panoAutoDir = 1; }
+      }
+    }
+    drawPanoFrame();
+    panoRaf = requestAnimationFrame(panoTick);
+  }
+
+  function startPanoLoop() {
+    if (!panoRaf) panoRaf = requestAnimationFrame(panoTick);
+  }
+  function stopPanoLoop() {
+    if (panoRaf) { cancelAnimationFrame(panoRaf); panoRaf = null; }
+  }
+
+  panoCanvas.addEventListener("pointerdown", (e) => {
+    panoDragging = true;
+    panoLastX = e.clientX;
+    panoVel = 0;
+    try { panoCanvas.setPointerCapture(e.pointerId); } catch (_) {}
+  });
+  panoCanvas.addEventListener("pointermove", (e) => {
+    if (!panoDragging) return;
+    const dx = e.clientX - panoLastX;
+    panoLastX = e.clientX;
+    const delta = -dx / Math.max(420, app.clientWidth * 1.45);
+    panoPos = Math.max(0, Math.min(1, panoPos + delta));
+    panoVel = delta * 0.65;
+  });
+  const endPanoDrag = () => { panoDragging = false; };
+  panoCanvas.addEventListener("pointerup", endPanoDrag);
+  panoCanvas.addEventListener("pointercancel", endPanoDrag);
+  panoCanvas.addEventListener("wheel", (e) => {
+    e.preventDefault();
+    panoZoom = Math.max(1.0, Math.min(1.8, panoZoom - Math.sign(e.deltaY) * 0.1));
+  }, { passive: false });
+
+  panoLaunchBtn.addEventListener("click", (e) => { e.stopPropagation(); openPano(activePano); });
+  terracePin.addEventListener("click", (e) => { e.stopPropagation(); openPano("terrace"); });
+  document.querySelectorAll(".pano-tab").forEach((t) => {
+    t.addEventListener("click", (e) => { e.stopPropagation(); openPano(t.dataset.pano); });
+  });
+  panoAutoBtn.addEventListener("click", () => {
+    panoAuto = !panoAuto;
+    panoAutoBtn.classList.toggle("active", panoAuto);
+  });
+  panoZoomIn.addEventListener("click", () => { panoZoom = Math.min(1.8, panoZoom + 0.2); });
+  panoZoomOut.addEventListener("click", () => { panoZoom = Math.max(1.0, panoZoom - 0.2); });
 
   function formatDayTime(minsSince7) {
     const total = 7 * 60 + minsSince7;
@@ -1404,13 +1785,14 @@
     new ResizeObserver(layoutTowerOverlay).observe(app);
   }
 
-  /* Preload all AM + PM room renders for instant lag-free crossfades */
+  /* Preload all AM + PM room renders and 360° panoramas for instant switching */
   [
     "kitchen_am.jpg","kitchen_pm.jpg",
     "living_am.jpg","living_pm.jpg",
     "bedroom_am.jpg","bedroom_pm.jpg",
     "bath_am.jpg","bath_pm.jpg",
-    "slab_pop.png","view3.jpg","view15.jpg"
+    "slab_pop.png","view3.jpg","view15.jpg",
+    "pano_terrace.jpg","pano_park.jpg","pano_aerial.jpg"
   ].forEach((src) => { const i = new Image(); i.src = src; });
 
   /* Init */
